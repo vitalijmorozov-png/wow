@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Школа Морозовой - Улучшенная версия</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Montserrat', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #2c3e50 0%, #4ca1af 100%);
+            overflow: hidden;
+            color: #fff;
+            height: 100vh;
+        }
+        
+        #game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+        }
+        
+        #ui-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+        
+        .panel {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 20px;
+            pointer-events: all;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            transition: all 0.3s ease;
+        }
+        
+        .panel:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.4);
+        }
+        
+        #stats-panel {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            min-width: 220px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .stats-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .stats-icon {
+            font-size: 24px;
+            color: #4ca1af;
+        }
+        
+        .stats-title {
+            font-weight: 700;
+            font-size: 18px;
+            color: #fff;
+        }
+        
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .stat-row:last-child {
+            border-bottom: none;
+        }
+        
+        .stat-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+        }
+        
+        .stat-icon {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #4ca1af;
+        }
+        
+        .stat-value {
+            font-weight: 600;
+            color: #4ca1af;
+        }
+        
+        .progress-container {
+            margin: 15px 0;
+        }
+        
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #4ca1af;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4ca1af 0%, #2c3e50 100%);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+        
+        .modern-btn {
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #4ca1af 0%, #2c3e50 100%);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(76, 161, 175, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .modern-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(76, 161, 175, 0.4);
+        }
+        
+        .modern-btn:active {
+            transform: translateY(1px);
+        }
+        
+        .accent-btn {
+            background: linear-gradient(135deg, #FF9A8B 0%, #FF6A88 100%);
+            box-shadow: 0 4px 15px rgba(255, 106, 136, 0.3);
+        }
+        
+        .accent-btn:hover {
+            box-shadow: 0 6px 20px rgba(255, 106, 136, 0.4);
+        }
+        
+        #challenge-notification {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 380px;
+            background: linear-gradient(135deg, #4ca1af 0%, #2c3e50 100%);
+            color: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            display: none;
+            z-index: 100;
+            animation: slideInRight 0.5s ease;
+            pointer-events: all;
+            cursor: pointer;
+        }
+        
+        @keyframes slideInRight {
+            from { transform: translateX(400px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .challenge-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .challenge-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+        }
+        
+        .challenge-title {
+            font-weight: 700;
+            font-size: 18px;
+            color: white;
+        }
+        
+        .challenge-text {
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        
+        .challenge-timer {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            color: white;
+            display: inline-block;
+            margin-top: 10px;
+        }
+        
+        .challenge-reward {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            color: #FFD700;
+        }
+        
+        #test-modal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(44, 62, 80, 0.95);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+            display: none;
+            z-index: 200;
+            width: 550px;
+            max-width: 90%;
+            pointer-events: all;
+            border: 1px solid rgba(76, 161, 175, 0.5);
+        }
+        
+        .test-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(76, 161, 175, 0.3);
+        }
+        
+        .test-title {
+            font-weight: 700;
+            font-size: 22px;
+            color: #4ca1af;
+        }
+        
+        .test-timer {
+            background: rgba(255, 107, 107, 0.2);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            color: #FF6B6B;
+        }
+        
+        .test-progress {
+            margin: 15px 0;
+            font-weight: 600;
+            color: #4ca1af;
+        }
+        
+        #test-question {
+            font-size: 18px;
+            line-height: 1.5;
+            margin-bottom: 25px;
+            color: #ffffff;
+        }
+        
+        #test-answers {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .test-answer-btn {
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(76, 161, 175, 0.3);
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 16px;
+            transition: all 0.2s ease;
+            color: white;
+        }
+        
+        .test-answer-btn:hover {
+            background: rgba(76, 161, 175, 0.2);
+            border-color: rgba(76, 161, 175, 0.6);
+            transform: translateX(5px);
+        }
+        
+        .test-navigation {
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        #notification {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(76, 161, 175, 0.9);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 50px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            display: none;
+            z-index: 200;
+            animation: slideIn 0.5s ease;
+            font-weight: 600;
+        }
+        
+        @keyframes slideIn {
+            from { top: -100px; opacity: 0; }
+            to { top: 20px; opacity: 1; }
+        }
+        
+        #shop-panel {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 250px;
+            display: none;
+            max-height: 80vh;
+            overflow-y: auto;
+            z-index: 50;
+        }
+        
+        #controls-hint {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 15px;
+            border-radius: 10px;
+            color: white;
+            font-size: 14px;
+            backdrop-filter: blur(5px);
+        }
+        
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #2c3e50 0%, #4ca1af 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            color: white;
+        }
+        
+        .loader {
+            width: 80px;
+            height: 80px;
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 5px solid #4ca1af;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loading-title {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .loading-subtitle {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            #stats-panel {
+                min-width: 180px;
+                padding: 15px;
+            }
+            
+            #challenge-notification {
+                width: 300px;
+                padding: 15px;
+            }
+            
+            .test-header {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+            
+            .test-navigation {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .test-navigation button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="loading-screen">
+        <div class="loader"></div>
+        <h1 class="loading-title">Школа Морозовой</h1>
+        <p class="loading-subtitle">Загрузка игры...</p>
+    </div>
+
+    <div id="game-container">
+        <div id="ui-overlay">
+            <div id="stats-panel" class="panel">
+                <div class="stats-header">
+                    <div class="stats-icon"><i class="fas fa-chart-line"></i></div>
+                    <div class="stats-title">ПРОГРЕСС</div>
+                </div>
+                
+                <div class="stat-row">
+                    <div class="stat-label">
+                        <div class="stat-icon"><i class="fas fa-layer-group"></i></div>
+                        <span>Уровень:</span>
+                    </div>
+                    <div class="stat-value" id="level">1</div>
+                </div>
+                
+                <div class="stat-row">
+                    <div class="stat-label">
+                        <div class="stat-icon"><i class="fas fa-bolt"></i></div>
+                        <span>Опыт:</span>
+                    </div>
+                    <div class="stat-value"><span id="exp">0</span>/<span id="exp-needed">100</span></div>
+                </div>
+                
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div id="exp-progress" class="progress-fill" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <div class="stat-row">
+                    <div class="stat-label">
+                        <div class="stat-icon"><i class="fas fa-coins"></i></div>
+                        <span>Монеты:</span>
+                    </div>
+                    <div class="stat-value" id="coins">50</div>
+                </div>
+                
+                <div class="stat-row">
+                    <div class="stat-label">
+                        <div class="stat-icon"><i class="fas fa-trophy"></i></div>
+                        <span>Челленджи:</span>
+                    </div>
+                    <div class="stat-value" id="completed-challenges">0</div>
+                </div>
+                
+                <button id="shop-btn" class="modern-btn" style="margin-top: 15px;">
+                    <i class="fas fa-shopping-cart"></i> МАГАЗИН
+                </button>
+                <button id="save-btn" class="modern-btn accent-btn" style="margin-top: 10px;">
+                    <i class="fas fa-save"></i> СОХРАНИТЬ
+                </button>
+            </div>
+            
+            <div id="challenge-notification">
+                <div class="challenge-header">
+                    <div class="challenge-icon" id="challenge-org-icon">🏆</div>
+                    <div>
+                        <h3 class="challenge-title" id="challenge-org-name">Организация</h3>
+                        <p class="challenge-text" id="challenge-text">Приглашает вас принять участие в тестировании</p>
+                    </div>
+                </div>
+                <p>Награда: <span class="challenge-reward"><i class="fas fa-coins"></i> <span id="challenge-coins">0</span> монет</span></p>
+                <div class="challenge-timer">Доступно: <span id="challenge-timer">05:00</span></div>
+            </div>
+            
+            <div id="test-modal">
+                <div class="test-header">
+                    <h2 class="test-title" id="test-org-name">ТЕСТИРОВАНИЕ</h2>
+                    <div class="test-timer" id="test-timer">05:00</div>
+                </div>
+                <div class="test-progress">Вопрос <span id="current-question">1</span> из <span id="total-questions">5</span></div>
+                <p id="test-question"></p>
+                <div id="test-answers"></div>
+                <div class="test-navigation">
+                    <button id="prev-question" class="modern-btn accent-btn" style="display: none;"><i class="fas fa-arrow-left"></i> Назад</button>
+                    <button id="next-question" class="modern-btn">Далее <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+            
+            <div id="shop-panel" class="panel">
+                <div class="shop-header">
+                    <h2>Магазин</h2>
+                    <button id="close-shop" style="background: none; border: none; font-size: 20px; cursor: pointer; color: #4ca1af;">×</button>
+                </div>
+                
+                <div class="shop-category">Деревья и растения</div>
+                <div class="shop-item" data-item="tree">
+                    <div class="shop-item-icon">🌳</div>
+                    <div>Дерево</div>
+                    <div class="item-cost">10 монет</div>
+                </div>
+                <div class="shop-item" data-item="flower">
+                    <div class="shop-item-icon">🌷</div>
+                    <div>Клумба с цветами</div>
+                    <div class="item-cost">15 монет</div>
+                </div>
+                
+                <div class="shop-category">Мебель</div>
+                <div class="shop-item" data-item="bench">
+                    <div class="shop-item-icon">🪑</div>
+                    <div>Скамейка</div>
+                    <div class="item-cost">20 монет</div>
+                </div>
+                
+                <div class="shop-category">Строения</div>
+                <div class="shop-item" data-item="small-house">
+                    <div class="shop-item-icon">🏠</div>
+                    <div>Небольшой дом</div>
+                    <div class="item-cost">50 монет</div>
+                </div>
+            </div>
+            
+            <div id="notification"></div>
+            
+            <div id="controls-hint">
+                <i class="fas fa-gamepad"></i> Управление: Мышь - камера, Shift + перетаскивание - панорама, R - вращение, Esc - отмена
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.min.js"></script>
+
+    <script>
+        // Основные переменные игры
+        let scene, camera, renderer, controls;
+        let coins = 50;
+        let exp = 0;
+        let level = 1;
+        let completedChallenges = 0;
+        let selectedObject = null;
+        let shopItems = [];
+        let placedObjects = [];
+        let playerData = {};
+        
+        // Система челленджей
+        let currentChallenge = null;
+        let challengeTimer = null;
+        let testTimer = null;
+        let currentTest = null;
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+        let usedQuestions = {}; // Для отслеживания использованных вопросов
+        
+        // Организации и их челленджи
+        const organizations = [
+            {
+                id: "oxford",
+                name: "Оксфордский университет",
+                icon: "🎓",
+                color: "#1a237e",
+                challenges: [
+                    {
+                        subject: "math",
+                        time: 300,
+                        questionsCount: 5,
+                        reward: 50
+                    },
+                    {
+                        subject: "science",
+                        time: 240,
+                        questionsCount: 5,
+                        reward: 45
+                    }
+                ]
+            },
+            {
+                id: "nasa",
+                name: "NASA",
+                icon: "🚀",
+                color: "#0b3d91",
+                challenges: [
+                    {
+                        subject: "science",
+                        time: 300,
+                        questionsCount: 5,
+                        reward: 60
+                    }
+                ]
+            },
+            {
+                id: "google",
+                name: "Google Labs",
+                icon: "🔍",
+                color: "#ea4335",
+                challenges: [
+                    {
+                        subject: "math",
+                        time: 180,
+                        questionsCount: 5,
+                        reward: 40
+                    }
+                ]
+            },
+            {
+                id: "mit",
+                name: "MIT",
+                icon: "⚡",
+                color: "#a31f34",
+                challenges: [
+                    {
+                        subject: "math",
+                        time: 240,
+                        questionsCount: 5,
+                        reward: 55
+                    }
+                ]
+            },
+            {
+                id: "unesco",
+                name: "UNESCO",
+                icon: "🌍",
+                color: "#009dff",
+                challenges: [
+                    {
+                        subject: "history",
+                        time: 300,
+                        questionsCount: 5,
+                        reward: 50
+                    }
+                ]
+            }
+        ];
+        
+        // Расширенная база вопросов (уникальные вопросы)
+        const questions = {
+            math: [
+                { id: 1, question: "Сколько будет 7 × 8?", answers: ["54", "56", "64", "42"], correct: 1 },
+                { id: 2, question: "Решите уравнение: 2x + 5 = 15", answers: ["x = 5", "x = 7", "x = 10", "x = 4"], correct: 0 },
+                { id: 3, question: "Чему равен квадратный корень из 144?", answers: ["12", "14", "16", "18"], correct: 0 },
+                { id: 4, question: "Вычислите: ¾ + ½", answers: ["1¼", "1½", "1", "1¾"], correct: 0 },
+                { id: 5, question: "Какое число является простым?", answers: ["22", "27", "29", "33"], correct: 2 },
+                { id: 6, question: "Чему равно значение π с точностью до двух знаков после запятой?", answers: ["3.12", "3.14", "3.16", "3.18"], correct: 1 },
+                { id: 7, question: "Найдите площадь прямоугольника со сторонами 8 и 5 см.", answers: ["13 см²", "40 см²", "26 см²", "45 см²"], correct: 1 },
+                { id: 8, question: "Вычислите: 5² + 12²", answers: ["169", "179", "189", "199"], correct: 0 },
+                { id: 9, question: "Сколько градусов в прямом угле?", answers: ["45°", "90°", "180°", "360°"], correct: 1 },
+                { id: 10, question: "Решите: 15% от 200", answers: ["15", "20", "30", "45"], correct: 2 },
+                { id: 11, question: "Какая фигура имеет наибольшее количество сторон?", answers: ["Пятиугольник", "Шестиугольник", "Семиугольник", "Восьмиугольник"], correct: 3 },
+                { id: 12, question: "Вычислите: 3³", answers: ["9", "18", "27", "36"], correct: 2 },
+                { id: 13, question: "Чему равно 0.75 в виде дроби?", answers: ["3/8", "3/4", "4/5", "7/10"], correct: 1 },
+                { id: 14, question: "Найдите периметр квадрата со стороной 6 см.", answers: ["12 см", "24 см", "36 см", "30 см"], correct: 1 },
+                { id: 15, question: "Сколько сантиметров в 3.5 метрах?", answers: ["35 см", "350 см", "3500 см", "0.35 см"], correct: 1 }
+            ],
+            russian: [
+                { id: 1, question: "В каком слове пишется буква 'И'?", answers: ["ц...рк", "ц...фра", "ц...ган", "ц...плёнок"], correct: 3 },
+                { id: 2, question: "Выберите правильный вариант:", answers: ["прийти", "придти", "прийтти", "притти"], correct: 0 },
+                { id: 3, question: "Укажите слово с ошибкой:", answers: ["аккуратный", "аппетит", "апельсин", "апрель"], correct: 1 },
+                { id: 4, question: "В каком слове пишется 'НН'?", answers: ["деревя...ый", "ю...ый", "серебря...ый", "ветре...ый"], correct: 0 },
+                { id: 5, question: "Выберите правильное окончание: с многими друзь...", answers: ["ями", "ьями", "ами", "ями"], correct: 0 },
+                { id: 6, question: "Укажите правильный вариант:", answers: ["ихний", "их", "ихнее", "ихняя"], correct: 1 },
+                { id: 7, question: "В каком слове пишется 'Ь'?", answers: ["плач...", "мыш...", "печ...", "ноч..."], correct: 2 },
+                { id: 8, question: "Выберите слово с приставкой 'ПРИ-'", answers: ["пр...бывать в городе", "пр...брежный", "пр...вращать", "пр...ступник"], correct: 0 },
+                { id: 9, question: "Укажите предложение без ошибки:", answers: ["Я пою песню", "Я поёшь песню", "Я поёт песню", "Я поете песню"], correct: 0 },
+                { id: 10, question: "В каком слове пишется 'О'?", answers: ["ш...пот", "ш...рох", "ж...лтый", "ч...рный"], correct: 1 },
+                { id: 11, question: "Выберите правильный падеж: рад (подарок)", answers: ["именительный", "родительный", "дательный", "винительный"], correct: 2 },
+                { id: 12, question: "Укажите слово с ударением на первом слоге:", answers: ["звонит", "торты", "свекла", "щавель"], correct: 1 },
+                { id: 13, question: "В каком слове пишется 'Е'?", answers: ["п...тнистый", "разр...дить ружье", "зап...реть дверь", "бл...стать умом"], correct: 3 },
+                { id: 14, question: "Выберите правильный вариант:", answers: ["обеспение", "обеспечение", "обеспичение", "обеспечиние"], correct: 1 },
+                { id: 15, question: "Укажите сложное слово:", answers: ["железнодорожный", "прекрасный", "интересный", "удивительный"], correct: 0 }
+            ],
+            history: [
+                { id: 1, question: "В каком году началась Вторая мировая война?", answers: ["1939", "1941", "1935", "1945"], correct: 0 },
+                { id: 2, question: "Кто был первым президентом России?", answers: ["Борис Ельцин", "Михаил Горбачев", "Владимир Путин", "Дмитрий Медведев"], correct: 0 },
+                { id: 3, question: "В каком году произошла Куликовская битва?", answers: ["1240", "1380", "1480", "1580"], correct: 1 },
+                { id: 4, question: "Кто написал 'Слово о полку Игореве'?", answers: ["Нестор", "Автор неизвестен", "Владимир Мономах", "Ярослав Мудрый"], correct: 1 },
+                { id: 5, question: "Когда была принята Конституция РФ?", answers: ["1991", "1993", "1995", "2000"], correct: 1 },
+                { id: 6, question: "Кто был первым царем всея Руси?", answers: ["Иван III", "Иван IV", "Петр I", "Алексей Михайлович"], correct: 1 },
+                { id: 7, question: "В каком году произошла Октябрьская революция?", answers: ["1905", "1917", "1922", "1924"], correct: 1 },
+                { id: 8, question: "Кто основал Санкт-Петербург?", answers: ["Иван Грозный", "Петр I", "Екатерина II", "Александр I"], correct: 1 },
+                { id: 9, question: "Когда распался СССР?", answers: ["1985", "1991", "1993", "2000"], correct: 1 },
+                { id: 10, question: "Кто победил в Отечественной войне 1812 года?", answers: ["Франция", "Россия", "Ничья", "Англия"], correct: 1 },
+                { id: 11, question: "В каком году крестили Русь?", answers: ["988", "998", "1015", "1054"], correct: 0 },
+                { id: 12, question: "Кто был главным противником России в Крымской войне?", answers: ["Турция", "Англия", "Франция", "Германия"], correct: 2 },
+                { id: 13, question: "Когда произошла Бородинская битва?", answers: ["1812", "1825", "1853", "1914"], correct: 0 },
+                { id: 14, question: "Кто был первым правителем Древней Руси?", answers: ["Рюрик", "Олег", "Игорь", "Владимир"], correct: 0 },
+                { id: 15, question: "В каком году закончилась Великая Отечественная война?", answers: ["1943", "1945", "1947", "1950"], correct: 1 }
+            ],
+            science: [
+                { id: 1, question: "Какая планета известна как 'Красная планета'?", answers: ["Венера", "Марс", "Юпитер", "Сатурн"], correct: 1 },
+                { id: 2, question: "Какой газ растения поглощают из атмосферы?", answers: ["Кислород", "Азот", "Углекислый газ", "Водород"], correct: 2 },
+                { id: 3, question: "Что такое фотосинтез?", answers: ["Процесс дыхания растений", "Процесс питания растений", "Процесс размножения растений", "Процесс движения растений"], correct: 1 },
+                { id: 4, question: "Какая самая большая планета Солнечной системы?", answers: ["Земля", "Сатурн", "Юпитер", "Нептун"], correct: 2 },
+                { id: 5, question: "Что такое хлорофилл?", answers: ["Вода в растениях", "Пигмент растений", "Корень растения", "Стебель растения"], correct: 1 },
+                { id: 6, question: "Как называется процесс превращения воды в пар?", answers: ["Конденсация", "Испарение", "Замерзание", "Плавление"], correct: 1 },
+                { id: 7, question: "Что такое гравитация?", answers: ["Сила притяжения", "Сила отталкивания", "Сила трения", "Сила давления"], correct: 0 },
+                { id: 8, question: "Какое вещество является главным компонентом клеток?", answers: ["Белок", "Углевод", "Жир", "Вода"], correct: 3 },
+                { id: 9, question: "Что такое инерция?", answers: ["Свойство сохранять скорость", "Свойство изменять скорость", "Свойство притягиваться", "Свойство отталкиваться"], correct: 0 },
+                { id: 10, question: "Как называется самая большая кость в человеческом теле?", answers: ["Плечевая", "Бедренная", "Локтевая", "Коленная"], correct: 1 },
+                { id: 11, question: "Что такое атмосфера?", answers: ["Водная оболочка Земли", "Воздушная оболочка Земли", "Каменная оболочка Земли", "Почвенная оболочка Земли"], correct: 1 },
+                { id: 12, question: "Какое животное является самым большим на Земле?", answers: ["Слон", "Синий кит", "Жираф", "Бегемот"], correct: 1 },
+                { id: 13, question: "Что такое магма?", answers: ["Расплавленная горная порода", "Вулканический пепел", "Горная порода", "Минерал"], correct: 0 },
+                { id: 14, question: "Как называется процесс превращения пара в воду?", answers: ["Испарение", "Конденсация", "Замерзание", "Плавление"], correct: 1 },
+                { id: 15, question: "Что такое бактерии?", answers: ["Растения", "Животные", "Грибы", "Одноклеточные организмы"], correct: 3 }
+            ]
+        };
+
+        // Инициализация игры
+        function init() {
+            console.log("Инициализация игры...");
+            
+            // Инициализация usedQuestions
+            for (const subject in questions) {
+                usedQuestions[subject] = new Set();
+            }
+            
+            // Загрузка сохраненных данных
+            loadGameData();
+            
+            // Создание сцены
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x2c3e50);
+            
+            // Создание камеры
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.set(0, 5, 10);
+            
+            // Создание рендерера
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.shadowMap.enabled = true;
+            document.getElementById('game-container').appendChild(renderer.domElement);
+            
+            // Настройка управления камерой
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            
+            // Добавление освещения
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+            scene.add(ambientLight);
+            
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(10, 20, 15);
+            directionalLight.castShadow = true;
+            scene.add(directionalLight);
+            
+            // Создание игрового мира
+            createWorld();
+            
+            // Загрузка моделей для магазина
+            loadShopItems();
+            
+            // Обработка событий
+            setupEventListeners();
+            
+            // Запуск игрового цикла
+            animate();
+            
+            // Обновление интерфейса
+            updateUI();
+            
+            // Запуск системы челленджей
+            startChallengeSystem();
+            
+            // Скрытие экрана загрузки
+            setTimeout(() => {
+                document.getElementById('loading-screen').style.display = 'none';
+                showNotification('Добро пожаловать в Школу Морозовой!');
+            }, 2000);
+            
+            console.log("Игра успешно инициализирована");
+        }
+        
+        // Создание игрового мира
+        function createWorld() {
+            console.log("Создание игрового мира...");
+            
+            // Создание земли
+            const groundGeometry = new THREE.PlaneGeometry(50, 50);
+            const groundMaterial = new THREE.MeshStandardMaterial({ 
+                color: 0x90EE90,
+                roughness: 0.8,
+                metalness: 0.2
+            });
+            const ground = new THREE.Mesh(groundGeometry, groundMaterial);
+            ground.rotation.x = -Math.PI / 2;
+            ground.receiveShadow = true;
+            scene.add(ground);
+            
+            // Добавление сетки для лучшей ориентации
+            const gridHelper = new THREE.GridHelper(50, 50, 0x000000, 0x000000);
+            gridHelper.material.opacity = 0.2;
+            gridHelper.material.transparent = true;
+            scene.add(gridHelper);
+            
+            // Добавление декораций
+            addDecorations();
+            
+            // Загрузка ранее сохраненных объектов
+            loadSavedObjects();
+            
+            console.log("Игровой мир создан");
+        }
+        
+        // Добавление декораций
+        function addDecorations() {
+            // Несколько деревьев для начального оформления
+            for (let i = 0; i < 5; i++) {
+                const tree = new THREE.Mesh(
+                    new THREE.ConeGeometry(1, 3, 8),
+                    new THREE.MeshStandardMaterial({ color: 0x228B22 })
+                );
+                tree.position.set(
+                    Math.random() * 40 - 20,
+                    1.5,
+                    Math.random() * 40 - 20
+                );
+                tree.castShadow = true;
+                scene.add(tree);
+            }
+        }
+        
+        // Загрузка объектов для магазина
+        function loadShopItems() {
+            shopItems = [
+                { 
+                    name: 'tree', 
+                    cost: 10, 
+                    geometry: new THREE.ConeGeometry(1, 3, 8), 
+                    material: new THREE.MeshStandardMaterial({ 
+                        color: 0x228B22,
+                        roughness: 0.7,
+                        metalness: 0.3
+                    }) 
+                },
+                { 
+                    name: 'bench', 
+                    cost: 15, 
+                    geometry: new THREE.BoxGeometry(2, 0.5, 0.5), 
+                    material: new THREE.MeshStandardMaterial({ 
+                        color: 0x8B4513,
+                        roughness: 0.8,
+                        metalness: 0.1
+                    }) 
+                },
+                { 
+                    name: 'small-house', 
+                    cost: 50, 
+                    geometry: new THREE.BoxGeometry(3, 2, 3), 
+                    material: new THREE.MeshStandardMaterial({ 
+                        color: 0xFFA07A,
+                        roughness: 0.6,
+                        metalness: 0.3
+                    }) 
+                },
+                { 
+                    name: 'fountain', 
+                    cost: 30, 
+                    geometry: new THREE.CylinderGeometry(1, 1.5, 1, 16), 
+                    material: new THREE.MeshStandardMaterial({ 
+                        color: 0x4682B4,
+                        roughness: 0.5,
+                        metalness: 0.7
+                    }) 
+                }
+            ];
+        }
+        
+        // Настройка обработчиков событий
+        function setupEventListeners() {
+            // Кнопка магазина
+            document.getElementById('shop-btn').addEventListener('click', () => {
+                document.getElementById('shop-panel').style.display = 'block';
+            });
+            
+            // Кнопка сохранения
+            document.getElementById('save-btn').addEventListener('click', () => {
+                saveGameData();
+                showNotification('Игра сохранена!');
+            });
+            
+            // Закрытие магазина
+            document.getElementById('close-shop').addEventListener('click', () => {
+                document.getElementById('shop-panel').style.display = 'none';
+            });
+            
+            // Выбор предмета в магазине
+            document.querySelectorAll('.shop-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const itemName = item.getAttribute('data-item');
+                    selectShopItem(itemName);
+                });
+            });
+            
+            // Клик по уведомлению о челлендже
+            document.getElementById('challenge-notification').addEventListener('click', () => {
+                if (currentChallenge) {
+                    startChallengeTest();
+                }
+            });
+            
+            // Навигация по вопросам теста
+            document.getElementById('next-question').addEventListener('click', () => {
+                nextQuestion();
+            });
+            
+            document.getElementById('prev-question').addEventListener('click', () => {
+                prevQuestion();
+            });
+            
+            // Обработка изменения размера окна
+            window.addEventListener('resize', onWindowResize);
+        }
+        
+        // Запуск системы челленджей
+        function startChallengeSystem() {
+            // Планируем первый челлендж через 10 секунд
+            setTimeout(offerRandomChallenge, 10000);
+        }
+        
+        // Предложение случайного челленджа
+        function offerRandomChallenge() {
+            // Выбираем случайную организацию
+            const org = organizations[Math.floor(Math.random() * organizations.length)];
+            // Выбираем случайный челлендж из доступных у организации
+            const challenge = org.challenges[Math.floor(Math.random() * org.challenges.length)];
+            
+            currentChallenge = {
+                org: org,
+                challenge: challenge,
+                endTime: Date.now() + (challenge.time * 1000)
+            };
+            
+            // Показываем уведомление
+            document.getElementById('challenge-org-icon').textContent = org.icon;
+            document.getElementById('challenge-org-name').textContent = org.name;
+            document.getElementById('challenge-text').textContent = `Приглашает вас пройти тест по ${getSubjectName(challenge.subject)}`;
+            document.getElementById('challenge-coins').textContent = challenge.reward;
+            document.getElementById('challenge-notification').style.display = 'block';
+            document.getElementById('challenge-notification').style.background = `linear-gradient(135deg, ${org.color} 0%, ${lightenColor(org.color, 20)} 100%)`;
+            
+            // Запускаем таймер для челленджа
+            startChallengeTimer();
+            
+            // Планируем следующее предложение через 3-5 минут
+            const nextChallengeTime = 180000 + Math.random() * 120000;
+            setTimeout(offerRandomChallenge, nextChallengeTime);
+        }
+        
+        // Осветление цвета
+        function lightenColor(color, percent) {
+            const num = parseInt(color.replace("#", ""), 16);
+            const amt = Math.round(2.55 * percent);
+            const R = (num >> 16) + amt;
+            const G = (num >> 8 & 0x00FF) + amt;
+            const B = (num & 0x0000FF) + amt;
+            return "#" + (
+                0x1000000 +
+                (R < 255 ? (R < 1 ? 0 : R) : 255) * 0x10000 +
+                (G < 255 ? (G < 1 ? 0 : G) : 255) * 0x100 +
+                (B < 255 ? (B < 1 ? 0 : B) : 255)
+            ).toString(16).slice(1);
+        }
+        
+        // Запуск таймера челленджа
+        function startChallengeTimer() {
+            if (challengeTimer) clearInterval(challengeTimer);
+            
+            challengeTimer = setInterval(() => {
+                if (!currentChallenge) return;
+                
+                const timeLeft = currentChallenge.endTime - Date.now();
+                if (timeLeft <= 0) {
+                    clearInterval(challengeTimer);
+                    document.getElementById('challenge-notification').style.display = 'none';
+                    currentChallenge = null;
+                    return;
+                }
+                
+                const minutes = Math.floor(timeLeft / 60000);
+                const seconds = Math.floor((timeLeft % 60000) / 1000);
+                document.getElementById('challenge-timer').textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+        
+        // Начало теста челленджа
+        function startChallengeTest() {
+            if (!currentChallenge) return;
+            
+            // Скрываем уведомление
+            document.getElementById('challenge-notification').style.display = 'none';
+            
+            // Создаем тест
+            currentTest = {
+                org: currentChallenge.org,
+                challenge: currentChallenge.challenge,
+                questions: [],
+                startTime: Date.now(),
+                endTime: Date.now() + (currentChallenge.challenge.time * 1000)
+            };
+            
+            // Выбираем случайные вопросы, которые еще не использовались
+            const subjectQuestions = questions[currentChallenge.challenge.subject];
+            const availableQuestions = subjectQuestions.filter(q => !usedQuestions[currentChallenge.challenge.subject].has(q.id));
+            
+            // Если все вопросы использовались, сбросим историю
+            if (availableQuestions.length < currentChallenge.challenge.questionsCount) {
+                usedQuestions[currentChallenge.challenge.subject].clear();
+                for (let i = 0; i < currentChallenge.challenge.questionsCount; i++) {
+                    const randomIndex = Math.floor(Math.random() * subjectQuestions.length);
+                    currentTest.questions.push(subjectQuestions[randomIndex]);
+                    usedQuestions[currentChallenge.challenge.subject].add(subjectQuestions[randomIndex].id);
+                }
+            } else {
+                // Выбираем уникальные вопросы
+                const selectedIndices = new Set();
+                while (selectedIndices.size < currentChallenge.challenge.questionsCount) {
+                    const randomIndex = Math.floor(Math.random() * availableQuestions.length);
+                    if (!selectedIndices.has(randomIndex)) {
+                        selectedIndices.add(randomIndex);
+                        currentTest.questions.push(availableQuestions[randomIndex]);
+                        usedQuestions[currentChallenge.challenge.subject].add(availableQuestions[randomIndex].id);
+                    }
+                }
+            }
+            
+            // Инициализируем ответы пользователя
+            userAnswers = new Array(currentTest.questions.length).fill(null);
+            
+            // Показываем тест
+            currentQuestionIndex = 0;
+            showQuestion(0);
+            
+            // Запускаем таймер теста
+            startTestTimer();
+        }
+        
+        // Показать вопрос
+        function showQuestion(index) {
+            if (!currentTest || index < 0 || index >= currentTest.questions.length) return;
+            
+            currentQuestionIndex = index;
+            const question = currentTest.questions[index];
+            
+            document.getElementById('test-org-name').textContent = `${currentTest.org.name} - ${getSubjectName(currentTest.challenge.subject)}`;
+            document.getElementById('current-question').textContent = index + 1;
+            document.getElementById('total-questions').textContent = currentTest.questions.length;
+            document.getElementById('test-question').textContent = question.question;
+            
+            const answersContainer = document.getElementById('test-answers');
+            answersContainer.innerHTML = '';
+            
+            question.answers.forEach((answer, i) => {
+                const button = document.createElement('button');
+                button.textContent = answer;
+                button.className = 'test-answer-btn';
+                if (userAnswers[index] === i) {
+                    button.style.background = 'rgba(76, 161, 175, 0.3)';
+                    button.style.borderColor = '#4ca1af';
+                }
+                button.addEventListener('click', () => {
+                    userAnswers[index] = i;
+                    showQuestion(index);
+                });
+                answersContainer.appendChild(button);
+            });
+            
+            // Настройка навигации
+            document.getElementById('prev-question').style.display = index > 0 ? 'block' : 'none';
+            document.getElementById('next-question').textContent = index < currentTest.questions.length - 1 ? 'Далее →' : 'Завершить тест';
+            
+            // Показываем модальное окно
+            document.getElementById('test-modal').style.display = 'block';
+        }
+        
+        // Следующий вопрос
+        function nextQuestion() {
+            if (currentQuestionIndex < currentTest.questions.length - 1) {
+                showQuestion(currentQuestionIndex + 1);
+            } else {
+                finishTest();
+            }
+        }
+        
+        // Предыдущий вопрос
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                showQuestion(currentQuestionIndex - 1);
+            }
+        }
+        
+        // Запуск таймера теста
+        function startTestTimer() {
+            if (testTimer) clearInterval(testTimer);
+            
+            testTimer = setInterval(() => {
+                if (!currentTest) return;
+                
+                const timeLeft = currentTest.endTime - Date.now();
+                if (timeLeft <= 0) {
+                    finishTest();
+                    return;
+                }
+                
+                const minutes = Math.floor(timeLeft / 60000);
+                const seconds = Math.floor((timeLeft % 60000) / 1000);
+                document.getElementById('test-timer').textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+        
+        // Завершение теста
+        function finishTest() {
+            if (testTimer) clearInterval(testTimer);
+            
+            // Подсчет правильных ответов
+            let correctAnswers = 0;
+            userAnswers.forEach((answer, index) => {
+                if (answer === currentTest.questions[index].correct) {
+                    correctAnswers++;
+                }
+            });
+            
+            // Начисление награды (пропорционально количеству правильных ответов)
+            const reward = Math.floor((correctAnswers / currentTest.questions.length) * currentTest.challenge.reward);
+            coins += reward;
+            exp += reward * 2;
+            completedChallenges++;
+            
+            // Показ результатов
+            showNotification(`Тест завершен! Правильных ответов: ${correctAnswers}/${currentTest.questions.length}. Награда: ${reward} монет!`);
+            
+            // Закрытие модального окна
+            document.getElementById('test-modal').style.display = 'none';
+            
+            // Сброс текущего теста и челленджа
+            currentTest = null;
+            currentChallenge = null;
+            
+            // Обновление интерфейса и сохранение
+            updateUI();
+            saveGameData();
+            
+            // Проверка уровня
+            checkLevelUp();
+        }
+        
+        // Получение отображаемого названия предмета
+        function getSubjectName(subjectKey) {
+            const subjects = {
+                math: 'Математика',
+                russian: 'Русский язык',
+                history: 'История',
+                science: 'Естествознание'
+            };
+            return subjects[subjectKey] || subjectKey;
+        }
+        
+        // Проверка и повышение уровня
+        function checkLevelUp() {
+            const expNeeded = level * 100;
+            if (exp >= expNeeded) {
+                level++;
+                exp -= expNeeded;
+                showNotification(`Поздравляем! Вы достигли ${level} уровня!`);
+            }
+        }
+        
+        // Выбор предмета в магазине
+        function selectShopItem(itemName) {
+            const item = shopItems.find(i => i.name === itemName);
+            if (!item) return;
+            
+            // Проверка наличия средств
+            if (coins < item.cost) {
+                showNotification('Недостаточно монет!');
+                return;
+            }
+            
+            // Создание временного объекта для предпросмотра
+            selectedObject = {
+                name: item.name,
+                cost: item.cost,
+                mesh: new THREE.Mesh(item.geometry, item.material.clone())
+            };
+            
+            selectedObject.mesh.position.y = 1;
+            selectedObject.mesh.castShadow = true;
+            selectedObject.mesh.receiveShadow = true;
+            scene.add(selectedObject.mesh);
+            
+            // Закрытие магазина
+            document.getElementById('shop-panel').style.display = 'none';
+            
+            // Инструкция для пользователя
+            showNotification('Выберите место для установки объекта. Используйте R для вращения, Esc для отмены.');
+        }
+        
+        // Обработка изменения размера окна
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+        
+        // Обновление интерфейса
+        function updateUI() {
+            document.getElementById('coins').textContent = coins;
+            document.getElementById('exp').textContent = exp;
+            document.getElementById('exp-needed').textContent = level * 100;
+            document.getElementById('level').textContent = level;
+            document.getElementById('completed-challenges').textContent = completedChallenges;
+            
+            // Обновление прогресс-бара
+            const expProgress = (exp / (level * 100)) * 100;
+            document.getElementById('exp-progress').style.width = `${expProgress}%`;
+        }
+        
+        // Показать уведомление
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+        
+        // Сохранение игры
+        function saveGameData() {
+            const gameData = {
+                coins: coins,
+                exp: exp,
+                level: level,
+                completedChallenges: completedChallenges,
+                placedObjects: placedObjects.map(obj => ({
+                    name: obj.name,
+                    position: {
+                        x: obj.position.x,
+                        y: obj.position.y,
+                        z: obj.position.z
+                    },
+                    rotation: {
+                        x: obj.rotation.x,
+                        y: obj.rotation.y,
+                        z: obj.rotation.z
+                    }
+                }))
+            };
+            
+            localStorage.setItem('schoolMorozovaSave', JSON.stringify(gameData));
+        }
+        
+        // Загрузка игры
+        function loadGameData() {
+            const savedData = localStorage.getItem('schoolMorozovaSave');
+            if (savedData) {
+                const gameData = JSON.parse(savedData);
+                
+                coins = gameData.coins || 50;
+                exp = gameData.exp || 0;
+                level = gameData.level || 1;
+                completedChallenges = gameData.completedChallenges || 0;
+                
+                playerData = gameData;
+            }
+        }
+        
+        // Загрузка сохраненных объектов
+        function loadSavedObjects() {
+            if (playerData && playerData.placedObjects) {
+                playerData.placedObjects.forEach(objData => {
+                    const item = shopItems.find(i => i.name === objData.name);
+                    if (item) {
+                        const mesh = new THREE.Mesh(item.geometry, item.material.clone());
+                        mesh.position.set(objData.position.x, objData.position.y, objData.position.z);
+                        mesh.rotation.set(objData.rotation.x, objData.rotation.y, objData.rotation.z);
+                        mesh.castShadow = true;
+                        mesh.receiveShadow = true;
+                        scene.add(mesh);
+                        
+                        placedObjects.push({
+                            name: objData.name,
+                            cost: item.cost,
+                            mesh: mesh,
+                            position: mesh.position.clone(),
+                            rotation: mesh.rotation.clone()
+                        });
+                    }
+                });
+            }
+        }
+        
+        // Игровой цикл
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            // Обновление элементов управления
+            controls.update();
+            
+            // Рендеринг сцены
+            renderer.render(scene, camera);
+        }
+        
+        // Запуск игры при загрузке страницы
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>
